@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>{% block title %}Breast Cancer System{% endblock %}</title>
+
+    {% block head %}
+    <!-- Extra CSS from pages will come here -->
+    {% endblock %}
+</head>
+
+<body>
+
+    <!-- Common Header -->
+    {% include "header.html" %}
+
+    <!-- Main Page Content -->
+    {% block content %}{% endblock %}
+
+</body>
+
+</html>

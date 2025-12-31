@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Upload Model</title>
+
+    <style>
+        body {
+            background: #f7f7f7;
+            font-family: Arial;
+        }
+
+        .container {
+            width: 400px;
+            margin: 80px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #d63384;
+        }
+
+        input[type=file] {
+            width: 100%;
+            padding: 10px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #d63384;
+            border: none;
+            color: white;
+            font-size: 16px;
+            margin-top: 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #b7236d;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Upload New Model</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            <label>Select Model File:</label>
+            <input type="file" name="model_file" required>
+
+            <button type="submit">Upload Model</button>
+        </form>
+    </div>
+
+</body>
+
+</html>

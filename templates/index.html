@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Subtype Prediction</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            position: relative;
+            width: 100%;
+            background-color: #ffe6ee;
+            padding: 20px 0;
+            height: 80px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header .logo {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 80px;
+            width: 70px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #d63384;
+            margin: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* ---------- CONTAINER ---------- */
+        .container {
+            display: flex;
+            background: white;
+            width: 80%;
+            max-width: 1000px;
+            margin: 100px auto;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .left,
+        .right {
+            flex: 1;
+            padding: 30px;
+        }
+
+        .left {
+            background: #e9eef5;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        /* ---------- FORM INPUTS ---------- */
+        input[type="text"],
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #d63384;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: #b02a6d;
+        }
+
+        .logs-btn {
+            margin-top: 15px;
+            background-color: #6c5ce7;
+        }
+
+        .logs-btn:hover {
+            background-color: #4b3dbf;
+        }
+
+        /* ---------- IMAGE & RESULT SECTION ---------- */
+        .right img {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .result {
+            font-size: 1.1rem;
+            margin-top: 15px;
+            color: #333;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* ---------- ERROR BOX ---------- */
+        .error-box {
+            background: #ffcccc;
+            color: #b30000;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0 20px 0;
+            text-align: center;
+            font-weight: bold;
+            border-left: 5px solid #cc0000;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <img class="logo" src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo">
+        <h1>Breast Cancer Detection System</h1>
+    </div>
+
+    <div class="container">
+
+        <!-- LEFT SIDE: FORM -->
+        <div class="left">
+            <h2>Patient Information</h2>
+
+            <!-- 🔥 ERROR MESSAGE DISPLAY (ADDED) -->
+            {% if error %}
+            <div class="error-box">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data">
+                <input type="text" name="name" placeholder="Enter Patient Name" required>
+                <input type="number" name="age" placeholder="Enter Age" required>
+                <input type="file" name="image" accept="image/*" required>
+
+                <button type="submit">Predict</button>
+
+                <!-- Logs Page Button -->
+                <a href="/logs">
+                    <button type="button" class="logs-btn">View Prediction Logs</button>
+                </a>
+            </form>
+        </div>
+
+        <!-- RIGHT SIDE: RESULT -->
+        <div class="right">
+            {% if image_path %}
+            <img src="/{{ image_path }}" alt="Uploaded Image">
+
+            <div class="result">
+                <p><strong>Patient Name:</strong> {{ name }}</p>
+                <p><strong>Age:</strong> {{ age }}</p>
+                <p><strong>Prediction:</strong> {{ prediction }}</p>
+                <p><strong>Confidence:</strong> {{ confidence }}%</p>
+            </div>
+
+            {% else %}
+            <h2 style="text-align:center;">Prediction Result</h2>
+            <p style="text-align:center; color:#666;">Upload an image to view result</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer>
+        © 2025 Breast Cancer Prediction System
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,291 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: linear-gradient(to bottom right, #ffe6f3, #f8f4ff);
+        }
+
+        /* ----- KEEPING YOUR ORIGINAL HEADER CLASS SAME ----- */
+        .header {
+            position: relative;
+            width: 100%;
+            background-color: #ffe6ee;
+            padding: 20px 0;
+            height: 80px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header .logo {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 80px;
+            width: 70px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #d63384;
+            margin: 20px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        /* -------- TOPBAR -------- */
+        .topbar {
+            margin: 25px auto;
+            width: 92%;
+            background: rgba(255, 255, 255, 0.65);
+            padding: 16px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 14px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .top-title {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: #b21d63;
+            letter-spacing: .5px;
+        }
+
+        .side {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* -------- BUTTONS -------- */
+        .btn {
+            padding: 9px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            border: none;
+            font-weight: 600;
+            transition: .2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: #d63384;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b8216f;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #cf3e2f;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* -------- INPUTS -------- */
+        input[type="file"],
+        input[type="text"],
+        input[type="password"] {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            background: white;
+        }
+
+        /* -------- MAIN CONTENT -------- */
+        .container {
+            width: 95%;
+            margin: auto;
+            padding-bottom: 40px;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.75);
+            padding: 25px;
+            border-radius: 18px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.10);
+        }
+
+        /* -------- GRID FOR CHARTS -------- */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 25px;
+        }
+
+        /* -------- TABLE -------- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th {
+            background: #ffd0e4;
+            padding: 12px;
+            font-weight: 700;
+            color: #b11f62;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        tr:hover {
+            background: #fff4fa;
+        }
+
+        /* -------- FOOTER BUTTONS -------- */
+        .footer-buttons {
+            margin-top: 22px;
+            display: flex;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER (unchanged as per your request) -->
+    <div class="header">
+        <img class="logo" src="{{ url_for('static', filename='logo.jpg') }}" alt="Logo">
+        <h1>Breast Cancer Detection System</h1>
+    </div>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="top-title">Admin Dashboard</div>
+
+        <div class="side">
+
+            <a href="{{ url_for('admin_logs') }}" class="btn btn-primary">Logs</a>
+            <a href="{{ url_for('admin_logout') }}" class="btn btn-danger">Logout</a>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+
+        <div class="glass">
+            <h2 style="margin: 0; color:#b21d63;">Overview</h2>
+            <p style="margin: 5px 0;">Current model: <strong>{{ current_model }}</strong></p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for cat, msg in messages %}
+            <div style="color:#b30000; font-weight:bold;">{{ msg }}</div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        <div class="grid">
+            <div class="glass">
+                <h3 style="color:#9c1b5f;">Benign vs Malignant</h3>
+                <canvas id="catChart" height="180"></canvas>
+            </div>
+
+            <div class="glass">
+                <h3 style="color:#9c1b5f;">Subtype Distribution (Top 10)</h3>
+                <canvas id="subChart" height="180"></canvas>
+            </div>
+        </div>
+
+        <div class="glass" style="margin-top:25px;">
+            <h3 style="color:#9c1b5f;">Recent Predictions</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Prediction</th>
+                        <th>Confidence</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in recent %}
+                    <tr>
+                        <td>{{ r[0] }}</td>
+                        <td>{{ r[1] }}</td>
+                        <td>{{ r[2] }}</td>
+                        <td>{{ r[4] }}</td>
+                        <td>{{ '%.2f'|format(r[5]*100) }}%</td>
+                        <td>{{ r[6] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- FOOTER BUTTONS -->
+        <div class="footer-buttons">
+            <a class="btn btn-primary" href="{{ url_for('admin_upload_model') }}">Upload New Model</a>
+            <a class="btn btn-primary" href="{{ url_for('admin_logs') }}">View All Logs</a>
+
+            <form method="POST" action="{{ url_for('admin_clear_logs') }}"
+                onsubmit="return confirm('Clear all logs?');">
+                <button class="btn btn-danger" type="submit">Clear Logs</button>
+            </form>
+
+            <a class="btn btn-primary" href="{{ url_for('admin_download_csv') }}">Download CSV</a>
+        </div>
+
+    </div>
+
+    <script>
+        const catCounts = {{ category_counts | tojson }};
+        const subCounts = {{ subtype_counts | tojson }};
+
+        new Chart(document.getElementById('catChart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(catCounts),
+                datasets: [{ data: Object.values(catCounts) }]
+            }
+        });
+
+        const sortedSub = Object.entries(subCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+        new Chart(document.getElementById('subChart'), {
+            type: 'bar',
+            data: {
+                labels: sortedSub.map(e => e[0]),
+                datasets: [{ data: sortedSub.map(e => e[1]) }]
+            },
+            options: { scales: { y: { beginAtZero: true } } }
+        });
+    </script>
+
+</body>
+
+</html>
